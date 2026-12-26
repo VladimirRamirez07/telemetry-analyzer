@@ -1,8 +1,7 @@
-/**
- * Demo entry point. The interactive view arrives in a later phase; for now this
- * just confirms the toolchain is wired up.
- */
+import "./ui/style.css";
+import { mountApp } from "./ui/app";
+
 const app = document.getElementById("app");
 if (app) {
-  app.textContent = "telemetry-analyzer: foundation ready.";
+  mountApp(app);
 }
