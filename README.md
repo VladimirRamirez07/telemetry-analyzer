@@ -1,32 +1,129 @@
-# telemetry-analyzer
+<h1 align="center">Telemetry Analyzer</h1>
 
-A time-series telemetry and throughput analyzer built from scratch in TypeScript:
-integrate a rate over time into a cumulative total, smooth noisy signals, compute
-percentiles, and detect sustained saturation windows, with an interactive view. No
-numerical or charting libraries.
+<p align="center">
+  A time-series telemetry and throughput analyzer built from scratch in TypeScript: integrate a rate into a total, smooth the noise, compute percentiles, and catch the windows where it saturates.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white" alt="TypeScript strict" />
+  <img src="https://img.shields.io/badge/Vite-5-646cff?logo=vite&logoColor=white" alt="Vite 5" />
+  <img src="https://img.shields.io/badge/tests-63%20passing-34d399?logo=vitest&logoColor=white" alt="63 tests passing" />
+  <img src="https://img.shields.io/badge/runtime%20deps-0-2ea043" alt="Zero runtime dependencies" />
+  <img src="https://img.shields.io/badge/license-MIT-7c93ff" alt="MIT license" />
+</p>
+
+<p align="center">
+  <img src="docs/monitor.gif" alt="Live rate monitor with saturation windows" width="90%" />
+</p>
+
+Raw telemetry is a jittery rate. This turns it into answers: how much accumulated
+(the integral of the rate), what the tail looks like (p95, p99), and when the
+system was sustained above a safe level (saturation windows). Every piece is
+hand-built and unit-tested, with no numerical or charting libraries, and driven by
+a seedable RNG so synthetic workloads and their analysis are fully reproducible.
 
 Part of a set of applied calculus tools alongside a numerical integration engine
 and an audio DSP envelope analyzer.
 
-## Status
+---
 
-Phase 0 (foundation) is in place: the TypeScript + Vite + Vitest toolchain, a
-seedable RNG for reproducible synthetic workloads, and the core time-series types.
-See `docs/ROADMAP.md` for the plan.
+## Gallery
+
+### Live rate monitor
+
+The raw rate, a smoothed overlay, the alert threshold, and the sustained windows
+where the signal saturates, each marked at its peak.
+
+<p align="center"><img src="docs/monitor.gif" alt="Live rate monitor" width="90%" /></p>
+
+### Threshold sweep
+
+Moving the threshold shows how the detected windows, their count, and the total
+time over the line respond, with hysteresis holding each event together.
+
+<p align="center"><img src="docs/threshold.gif" alt="Threshold sweep" width="90%" /></p>
+
+### Cumulative total
+
+Integrating the rate over time gives the running total; its slope at any point is
+the rate, and its final value is the grand total.
+
+<p align="center"><img src="docs/cumulative.gif" alt="Cumulative integral" width="90%" /></p>
+
+### Smoothing
+
+An exponential weighted moving average trades reactivity for calm: a larger memory
+(smaller alpha) turns a noisy signal into a clean trend.
+
+<p align="center"><img src="docs/smoothing.gif" alt="EWMA smoothing" width="90%" /></p>
+
+---
+
+## Features
+
+- Integrate a rate over time into a total and a running-total series, over
+  irregular samples.
+- Smooth noisy signals three ways: moving average, EWMA and a median filter.
+- Summary statistics with percentiles (p50, p95, p99) and trailing rolling windows.
+- Saturation detection with hysteresis and a minimum duration, reporting each
+  window's peak and area over the threshold.
+- A synthetic workload generator (baseline, diurnal cycle, bursts, noise) for
+  reproducible data with known ground truth.
+- An interactive view tying it all together.
+
+## How it works
+
+| Stage | Module | What it does |
+| --- | --- | --- |
+| Series | `core/series.ts` | interpolated sampling, slicing and uniform resampling of irregular data |
+| Accumulation | `core/accumulate.ts` | trapezoid integral of a rate; running total; average rate |
+| Smoothing | `core/smoothing.ts` | moving average, EWMA, median filter |
+| Statistics | `core/stats.ts` | min/max/mean, percentiles, rolling windows |
+| Saturation | `core/saturation.ts` | sustained-window detection with hysteresis and minimum duration |
+| Generator | `core/generator.ts` | synthetic workloads from the seedable RNG |
+
+## Project structure
+
+    src/math/random.ts      seedable RNG (uniform and normal)
+    src/core/types.ts       Sample, Series, Window
+    src/core/series.ts      sampling, slicing, resampling
+    src/core/accumulate.ts  rate integration and running totals
+    src/core/smoothing.ts   moving average, EWMA, median filter
+    src/core/stats.ts       percentiles and rolling windows
+    src/core/saturation.ts  saturation-window detection
+    src/core/generator.ts   synthetic workload generator
+    src/ui/                 interactive view
 
 ## Getting started
 
 Requires Node.js 20 or newer.
 
-    npm install
-    npm run dev        # start the demo at http://localhost:5173
+```bash
+npm install
+npm run dev        # interactive view at http://localhost:5173
+```
 
-Development tasks:
+```bash
+npm test           # run the test suite (the analysis core is fully unit-tested)
+npm run typecheck
+npm run build
+```
 
-    npm test           # run the test suite
-    npm run typecheck
-    npm run build
+## Rendering the gallery
+
+The gallery GIFs are generated by a Python script that reimplements the analyzer
+with the same formulas and draws the views in the UI's visual language:
+
+```bash
+pip install cairocffi      # ffmpeg must be on the PATH
+python3 scripts/render_gifs.py   # writes docs/*.gif
+```
+
+## Tech stack
+
+TypeScript (strict), Vite, Vitest. No numerical or charting dependencies: the
+integration, smoothing, statistics, detection and charts are all written here.
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [LICENSE](LICENSE).
