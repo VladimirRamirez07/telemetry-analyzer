@@ -332,7 +332,7 @@ function renderWindows(box: HTMLDivElement, windows: SaturationWindow[]): void {
     .map(
       (w) => `
       <div class="window-row">
-        <span class="range">${w.start.toFixed(0)}s &ndash; ${w.end.toFixed(0)}s</span>
+        <span class="range">${w.start.toFixed(0)}s - ${w.end.toFixed(0)}s</span>
         <span class="detail">${w.duration.toFixed(0)}s &middot; peak ${w.peak.toFixed(0)} &middot; area ${compact(w.areaOverThreshold)}</span>
       </div>`,
     )
@@ -347,7 +347,7 @@ function compact(x: number): string {
 
 const SHELL = `
   <header class="masthead">
-    <div><h1>Telemetry Analyzer <span>&mdash; throughput over time</span></h1></div>
+    <div><h1>Telemetry Analyzer <span>- throughput over time</span></h1></div>
     <p>Generate a workload, integrate the rate into a total, smooth the noise, and catch the windows where it saturates.</p>
   </header>
   <div class="layout">
